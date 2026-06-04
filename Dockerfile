@@ -1,5 +1,5 @@
 # Usamos una imagen oficial de PHP con Apache/Nginx optimizada
-FROM php:8.3-fpm-alpine
+FROM php:8.4-fpm-alpine
 
 # Instalar dependencias del sistema y extensiones de PHP necesarias para Laravel
 RUN apk add --no-cache nginx supervisor curl libpng-dev libxml2-dev zip unzip oniguruma-dev postgresql-dev
@@ -15,7 +15,7 @@ WORKDIR /var/www
 COPY . .
 
 # Instalar dependencias de Laravel
-RUN composer install --no-dev --optimize-autoloader
+RUN composer install --no-interaction --optimize-autoloader --no-dev --ignore-platform-reqs
 
 # Asegurar permisos correctos para Laravel
 RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
