@@ -23,12 +23,10 @@ class UserFactory extends Factory
      * @return array<string, mixed>
      */
     public function definition(): array
-{
-    $faker = \Faker\Factory::create();
-
+    {
     return [
-        'name' => $faker->name(),
-        'email' => $faker->unique()->safeEmail(),
+        'name' => 'Usuario Admin',
+        'email' => 'admin' . urlencode(Str::random(5)) . '@example.com',
         'email_verified_at' => now(),
         'password' => static::$password ??= Hash::make('password'),
         'remember_token' => Str::random(10),
@@ -36,7 +34,7 @@ class UserFactory extends Factory
         'two_factor_recovery_codes' => null,
         'two_factor_confirmed_at' => null,
     ];
-}
+    }
 
     /**
      * Indicate that the model's email address should be unverified.
