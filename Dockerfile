@@ -1,20 +1,27 @@
-FROM php:8.2-apache
+# Usamos una imagen oficial de PHP con Apache/Nginx optimizada
+FROM php:8.3-fpm-alpine
 
-RUN apt-get update && apt-get install -y \
-    git curl zip unzip libpng-dev libonig-dev libxml2-dev \
-    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+# Instalar dependencias del sistema y extensiones de PHP necesarias para Laravel
+RUN apk add --no-cache nginx supervisor curl libpng-dev libxml2-dev zip unzip oniguruma-dev postgresql-dev
+RUN docker-php-ext-install pdo pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd
 
+# Instalar Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-WORKDIR /var/www/html
+# Configurar el directorio de trabajo
+WORKDIR /var/www
 
+# Copiar los archivos del proyecto
 COPY . .
 
-RUN composer install --optimize-autoloader --no-dev --no-interaction
+# Instalar dependencias de Laravel
+RUN composer install --no-dev --optimize-autoloader
 
-RUN sed -i 's|/var/www/html|/var/www/html/public|g' /etc/apache2/sites-available/000-default.conf \
-    && a2enmod rewrite
+# Asegurar permisos correctos para Laravel
+RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
 
-RUN chown -R www-data:www-data storage bootstrap/cache
-
+# Exponer el puerto que usa Render
 EXPOSE 80
+
+# Comando para iniciar la aplicación (Render manejará el puerto de forma automática)
+CMD ["sh", "-c", "php artisan serve --host=0.0.0.0 --port=${PORT:-80}"]
